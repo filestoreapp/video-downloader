@@ -241,6 +241,7 @@ async function jobPublishDuePosts(dryRun: boolean) {
     revalidated = await revalidate([
       ...posts.map((p) => `/current-affairs/${p.slug}`),
       "/current-affairs",
+      "/",
     ]);
   }
   return { due: posts.length, published, revalidated };
@@ -302,7 +303,7 @@ async function jobPublishQuiz(slug: string, dryRun: boolean) {
   }
   let revalidated = false;
   if (!dryRun) {
-    revalidated = await revalidate([`/mock-tests/${slug}`, "/mock-tests"]);
+    revalidated = await revalidate([`/mock-tests/${slug}`, "/mock-tests", "/quiz"]);
   }
   return { slug, already: false as const, published, revalidated, questionCount };
 }
