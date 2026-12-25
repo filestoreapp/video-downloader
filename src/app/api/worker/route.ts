@@ -309,7 +309,11 @@ async function jobPublishQuiz(slug: string, dryRun: boolean) {
   }
   let revalidated = false;
   if (!dryRun) {
-    revalidated = await revalidate([`/mock-tests/${slug}`, "/mock-tests", "/quiz"]);
+    revalidated = await revalidate([
+      quiz.is_mock ? `/mock-tests/${slug}` : `/quiz/${slug}`,
+      "/mock-tests",
+      "/quiz",
+    ]);
   }
   return { slug, already: false as const, published, revalidated, questionCount };
 }
