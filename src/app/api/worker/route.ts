@@ -161,7 +161,13 @@ async function announcePost(post: {
   const caption =
     `📢 <b>${esc(post.title)}</b>\n\n${esc(post.excerpt ?? "")}\n\n🔗 ${link}${CHANNEL_FOOTER}`;
   if (post.cover_image) {
-    return tgSend("sendPhoto", { photo: post.cover_image, caption });
+    const photo = await tgSend("sendPhoto", { photo: post.cover_image, caption });
+    if (photo.ok) return photo;
+    // Telegram could not fetch the cover image (e.g. "failed to get HTTP URL
+    // content" for jsDelivr URLs, Dec 12-13) — fall back to text so the channel
+    // still gets the post instead of a silent "(telegram FAILED)".
+    console.error("Telegram sendPhoto failed, falling back to text:", photo.error);
+    return tgSend("sendMessage", { text: caption });
   }
   return tgSend("sendMessage", { text: caption });
 }

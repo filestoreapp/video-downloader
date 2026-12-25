@@ -447,9 +447,13 @@ export async function publishDraftPost(
   if (opts?.skipTelegram) {
     tgNote = " (telegram skipped)";
   } else {
-    const tg = coverImage
+    let tg = coverImage
       ? await tgSend(ctx, "sendPhoto", { photo: coverImage, caption })
       : await tgSend(ctx, "sendMessage", { text: caption });
+    if (!tg.ok && coverImage) {
+      console.error("Telegram sendPhoto failed, falling back to text:", tg.error);
+      tg = await tgSend(ctx, "sendMessage", { text: caption });
+    }
     if (!tg.ok) tgNote = " (telegram FAILED)";
   }
 
@@ -489,9 +493,13 @@ export async function announcePostBySlug(ctx: WorkerCtx, slug: string) {
   const link = await mintShortLink(ctx, fullLink, post.slug);
   const caption =
     `📢 <b>${esc(post.title)}</b>\n\n${esc(post.excerpt ?? "")}\n\n🔗 ${link}\n\n📢 Join our channel: https://t.me/Daily_CurrentAffairs_Malayalam`;
-  const tg = post.cover_image
+  let tg = post.cover_image
     ? await tgSend(ctx, "sendPhoto", { photo: post.cover_image, caption })
     : await tgSend(ctx, "sendMessage", { text: caption });
+  if (!tg.ok && post.cover_image) {
+    console.error("Telegram sendPhoto failed, falling back to text:", tg.error);
+    tg = await tgSend(ctx, "sendMessage", { text: caption });
+  }
   if (!tg.ok) throw new Error(`Telegram send failed for "${slug}"`);
   return { slug, announced: true as const };
 }
